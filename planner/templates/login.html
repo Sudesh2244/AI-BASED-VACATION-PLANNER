@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Vacation Planner — Login</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://media.istockphoto.com/id/1497396873/photo/ready-for-starting-my-beach-holiday.jpg?s=612x612&w=0&k=20&c=Rfb7IbYAZR1hNTF6KUDYq8CVu9Yr4wRgK2VLZIZyORY=" rel="stylesheet">
+  <style>
+    :root{
+      --accent-start:#6dd3f3;
+      --accent-end:#7b61ff;
+      --card-bg: rgba(255,255,255,0.92);
+      --muted:#6b7280;
+    }
+    html,body{
+      height:100%;
+      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(123,97,255,0.12), transparent 8%),
+                  radial-gradient(1000px 500px at 90% 90%, rgba(109,211,243,0.08), transparent 8%),
+                  linear-gradient(120deg,var(--accent-start),var(--accent-end));
+      margin:0;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:2rem;
+    }
+
+    .auth-card{
+      width:100%;
+      max-width:980px;
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:1.5rem;
+      align-items:center; /* centre columns vertically */
+      justify-items:center; /* centre column contents horizontally */
+    }
+
+    .promo{
+      position:relative;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border-radius:16px;
+      padding:2rem;
+      color:white;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      box-shadow: 0 10px 30px rgba(11,15,30,0.25);
+      overflow:hidden;
+      align-items:center; /* centre promo content */
+      text-align:center;
+    }
+
+    /* decorative images in promo */
+    .promo .decor {
+      position:absolute;
+      opacity:0.12;
+      pointer-events:none;
+      border-radius:12px;
+      filter: blur(6px);
+    }
+    .promo .decor.one { width:220px; top:-24px; left:-24px; transform:rotate(8deg); }
+    .promo .decor.two { width:200px; bottom:-28px; right:-12px; transform:rotate(-6deg); }
+
+    .promo h2{
+      font-weight:600;
+      margin-bottom:0.5rem;
+      letter-spacing:-0.2px;
+    }
+    .promo p{ color: rgba(255,255,255,0.9); margin-bottom:1rem; }
+
+    .promo .feature{
+      display:flex;
+      gap:.75rem;
+      align-items:flex-start;
+      margin-top:.75rem;
+    }
+    .feature .dot{
+      min-width:44px;
+      height:44px;
+      border-radius:10px;
+      background:linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.05rem;
+      box-shadow: inset 0 -6px 12px rgba(0,0,0,0.06);
+    }
+
+    .card{
+      background:var(--card-bg);
+      border-radius:14px;
+      padding:2rem;
+      box-shadow: 0 8px 30px rgba(11,15,30,0.12);
+      display:flex;
+      flex-direction:column;
+      justify-content:center; /* centre card content vertically */
+      width:100%;
+      max-width:420px;
+    }
+
+    .card .card-hero{
+      width:100%;
+      height:120px;
+      object-fit:cover;
+      border-radius:10px;
+      margin-bottom:1rem;
+      box-shadow: 0 8px 20px rgba(11,15,30,0.06);
+    }
+
+    .brand{
+      display:flex;
+      gap:.75rem;
+      align-items:center;
+      margin-bottom:1rem;
+    }
+    .brand .logo{
+      width:48px;
+      height:48px;
+      border-radius:10px;
+      background:linear-gradient(135deg,var(--accent-start),var(--accent-end));
+      display:grid;
+      place-items:center;
+      color:white;
+      font-weight:700;
+      box-shadow: 0 6px 20px rgba(123,97,255,0.28);
+    }
+
+    .form-control{
+      border:1px solid rgba(16,24,40,0.06);
+      padding:0.9rem 0.9rem;
+      border-radius:10px;
+      transition: box-shadow .18s ease, transform .08s ease;
+    }
+    .form-control:focus{
+      outline:none;
+      box-shadow: 0 6px 18px rgba(123,97,255,0.12);
+      transform: translateY(-2px);
+      border-color: rgba(123,97,255,0.55);
+    }
+
+    .btn-cta{
+      background: linear-gradient(90deg,var(--accent-start),var(--accent-end));
+      color:white;
+      border: none;
+      padding: .85rem 1rem;
+      border-radius:10px;
+      font-weight:600;  
+      box-shadow: 0 8px 26px rgba(123,97,255,0.18);
+      transition: transform .14s ease, box-shadow .14s ease;
+    }
+    .btn-cta:hover{ transform: translateY(-3px); box-shadow: 0 18px 40px rgba(123,97,255,0.22); }
+
+    .alt-actions{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:.92rem;
+      color:var(--muted);
+      margin-top:.75rem;
+    }
+
+    .divider{
+      display:flex;
+      align-items:center;
+      gap:.75rem;
+      margin:1rem 0;
+      color:var(--muted);
+    }
+    .divider::before, .divider::after{
+      content:'';
+      height:1px;
+      background:rgba(15,23,42,0.06);
+      flex:1;
+      border-radius:2px;
+    }
+
+    .social-btn{
+      border-radius:10px;
+      border:1px solid rgba(16,24,40,0.06);
+      padding:.55rem;
+      display:flex;
+      gap:.5rem;
+      align-items:center;
+      justify-content:center;
+      background:white;
+      flex:1;
+      transition: transform .12s ease;
+    }
+    .social-btn:hover{ transform: translateY(-3px); }
+
+    /* segment control for Email / Phone */
+    .seg-control {
+      display:inline-flex;
+      background:rgba(16,24,40,0.03);
+      border-radius:10px;
+      padding:3px;
+      gap:4px;
+      margin-bottom:1rem;
+    }
+    .seg-control button {
+      border:0;
+      background:transparent;
+      padding:.45rem .75rem;
+      border-radius:8px;
+      font-weight:600;
+      cursor:pointer;
+      color:var(--muted);
+    }
+    .seg-control button.active {
+      background:linear-gradient(90deg,var(--accent-start),var(--accent-end));
+      color:white;
+      box-shadow: 0 8px 26px rgba(123,97,255,0.12);
+    }
+
+    /* phone input group */
+    .phone-group{
+      display:flex;
+      gap:.5rem;
+      align-items:center;
+    }
+    .country-select{
+      width:100px;
+      border-radius:10px;
+      padding:.75rem;
+      border:1px solid rgba(16,24,40,0.06);
+      background:white;
+    }
+
+    /* Smooth toggle blocks for Email / Phone */
+    .toggle-block {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: max-height .36s cubic-bezier(.2,.9,.2,1), opacity .28s ease, transform .28s ease;
+    }
+    .toggle-block.visible {
+      max-height: 400px; /* large enough to contain content */
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width:880px){
+      .auth-card{ grid-template-columns: 1fr; }
+      .promo{ order:2; padding:1.25rem; text-align:center; }
+      .promo .decor.one { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="auth-card" aria-live="polite">
+    <section class="promo">
+      <!-- decorative images (unsplash/picsum placeholders) -->
+      <img class="decor one" src="https://picsum.photos/400/300?blur=2" alt="" aria-hidden>
+      <img class="decor two" src="https://picsum.photos/360/260?blur=2" alt="" aria-hidden>
+      <h2>Plan better holidays with AI</h2>
+      <p>Smart itineraries, weather-aware suggestions and bookings in one place.</p>
+      <div class="feature">
+        <div class="dot">✓</div>
+        <div style="text-align:left">
+          <div style="font-weight:600">Personalized trips</div>
+          <div style="font-size:.9rem;color:rgba(255,255,255,0.9)">AI-curated suggestions based on your preferences</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" role="region" aria-label="Sign in form">
+      <div>
+        <div class="brand">
+          <div class="logo">AI</div>
+          <div>
+            <div style="font-weight:600;">AI Vacation Planner</div>
+            <div style="color:var(--muted);font-size:.9rem">Sign in to continue</div>
+          </div>
+        </div>
+
+        <!-- small hero/illustration inside card -->
+        <img src="https://media.istockphoto.com/id/1497396873/photo/ready-for-starting-my-beach-holiday.jpg?s=612x612&w=0&k=20&c=Rfb7IbYAZR1hNTF6KUDYq8CVu9Yr4wRgK2VLZIZyORY=" alt="Illustration" class="card-hero" loading="lazy">
+
+        <form action="/login" method="post" novalidate>
+          {% csrf_token %}
+
+          <!-- Email / Phone segmented control -->
+          <div class="seg-control" role="tablist" aria-label="Choose login method">
+            <button type="button" id="segEmail" class="active" aria-selected="true" role="tab">Email</button>
+            <button type="button" id="segPhone" role="tab" aria-selected="false" role="tab">Phone</button>
+          </div>
+
+          <!-- Email block -->
+          <div id="emailBlock" class="toggle-block visible" aria-hidden="false">
+            <div class="mb-3">
+              <label class="form-label" for="id_email" style="color:var(--muted);font-size:.92rem">Email</label>
+              <input id="id_email" name="email" type="email" class="form-control" placeholder="you@example.com" required aria-required="true">
+            </div>
+          </div>
+
+          <!-- Phone block (hidden by default) -->
+          <div id="phoneBlock" class="toggle-block" aria-hidden="true">
+            <div class="mb-3">
+              <label class="form-label" for="id_phone" style="color:var(--muted);font-size:.92rem">Phone</label>
+              <div class="phone-group">
+                <select id="id_country" name="country" class="country-select" aria-label="Country code">
+                  <option value="+1">+1 US</option>
+                  <option value="+44">+44 UK</option>
+                  <option value="+61">+61 AU</option>
+                  <option value="+91" selected>+91 IN</option>
+                </select>
+                <input id="id_phone" name="phone" type="tel" class="form-control" placeholder="123 456 7890" pattern="[0-9+\-\s]+" aria-label="Phone number">
+              </div>
+              <div style="color:var(--muted);font-size:.86rem;margin-top:.5rem">We may use this number for SMS verification.</div>
+            </div>
+          </div>
+
+          <!-- Password (shared) -->
+          <div class="mb-2">
+            <label class="form-label" for="id_password" style="color:var(--muted);font-size:.92rem">Password</label>
+            <div style="display:flex;gap:.5rem;">
+              <input id="id_password" name="password" type="password" class="form-control" placeholder="Enter password" required aria-required="true" style="flex:1">
+              <button type="button" id="togglePwd" class="btn btn-light" title="Show password" style="border-radius:10px;padding:.5rem .6rem;border:1px solid rgba(16,24,40,0.06);">
+                👁️
+              </button>
+            </div>
+          </div>
+
+          <div class="alt-actions">
+            <div>
+              <label style="display:inline-flex;align-items:center;gap:.5rem;color:var(--muted)">
+                <input type="checkbox" name="remember" style="width:16px;height:16px"> Remember me
+              </label>
+            </div>
+            <div><a href="/password-reset" style="text-decoration:none;color:var(--muted)">Forgot password?</a></div>
+          </div>
+
+          <div style="margin-top:1.15rem;display:flex;gap:.75rem;">
+            <button class="btn-cta" type="submit">Sign In</button>
+            
+          </div>
+
+          <div class="divider" aria-hidden>or continue with</div>
+
+          <div style="display:flex;gap:.75rem;">
+            <button type="button" class="social-btn" aria-label="Sign in with Google">
+              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" alt="G"> Google
+            </button>
+            <button type="button" class="social-btn" aria-label="Sign in with Apple">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M16 13c.04-1.28.93-2.24 2.23-2.84-0.84-1.23-2.16-1.9-3.6-1.9-1.14 0-2.2.58-2.88.58-.69 0-1.68-.56-2.76-.56-2.6 0-5 1.86-5 5.56 0 1.82 1.06 4.3 2.98 4.3.86 0 1.5-.56 2.88-.56 1.38 0 1.98.56 2.88.56 1.94 0 3.18-2.56 3.28-4.08-.04-.02-.06-.04-.06-.06z" fill="#000"/></svg>
+              Apple
+            </button>
+          </div>
+        </form>
+      </div>
+                  <div style="text-align:center;margin-top:1rem;">
+                    <a href="/create_account" class="btn" style="text-decoration:none;color:var(--muted);font-size:0.92rem;">
+                      Don't have an account? <span style="color:var(--accent-end);font-weight:600;">Create one</span>
+                    </a>
+                  </div>
+
+    </section>
+  </main>
+
+  <script>
+    (function(){
+      // password show/hide
+      const toggle = document.getElementById('togglePwd');
+      const pwd = document.getElementById('id_password');
+      toggle?.addEventListener('click', () => {
+        if (!pwd) return;
+        if (pwd.type === 'password'){ pwd.type = 'text'; toggle.title = 'Hide password'; toggle.innerText = '🙈'; }
+        else { pwd.type = 'password'; toggle.title = 'Show password'; toggle.innerText = '👁️'; }
+      });
+
+      // segment control: Email / Phone (smooth + centred)
+      const segEmail = document.getElementById('segEmail');
+      const segPhone = document.getElementById('segPhone');
+      const emailBlock = document.getElementById('emailBlock');
+      const phoneBlock = document.getElementById('phoneBlock');
+      const emailInput = document.getElementById('id_email');
+      const phoneInput = document.getElementById('id_phone');
+
+      function showBlock(blockToShow, blockToHide, showBtn, hideBtn) {
+        // update aria & active states
+        showBtn.classList.add('active');
+        showBtn.setAttribute('aria-selected','true');
+        hideBtn.classList.remove('active');
+        hideBtn.setAttribute('aria-selected','false');
+
+        blockToHide.classList.remove('visible');
+        blockToHide.setAttribute('aria-hidden','true');
+
+        // small delay to allow max-height transition when collapsing
+        setTimeout(() => {
+          blockToShow.classList.add('visible');
+          blockToShow.setAttribute('aria-hidden','false');
+          // focus first input inside shown block for accessibility
+          const first = blockToShow.querySelector('input,select,textarea,button');
+          if (first) first.focus({preventScroll:true});
+        }, 40);
+      }
+
+      function activateEmail(){
+        showBlock(emailBlock, phoneBlock, segEmail, segPhone);
+      }
+      function activatePhone(){
+        showBlock(phoneBlock, emailBlock, segPhone, segEmail);
+      }
+
+      segEmail?.addEventListener('click', activateEmail);
+      segPhone?.addEventListener('click', activatePhone);
+
+      // keyboard accessibility: left/right arrows toggle
+      [segEmail, segPhone].forEach(btn=>{
+        btn?.addEventListener('keydown', (e)=>{
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+            e.preventDefault();
+            if (btn === segEmail) activatePhone(); else activateEmail();
+          }
+        });
+      });
+
+      // ensure initial state is centred/focused on load
+      window.addEventListener('load', () => {
+        // re-center the auth card (helps when content renders)
+        document.querySelector('.auth-card')?.scrollIntoView({block:'center', inline:'center'});
+        // focus first visible input
+        const firstVisible = document.querySelector('.toggle-block.visible input, .toggle-block.visible select');
+        if (firstVisible) firstVisible.focus();
+      });
+    })();
+  </script>
+</body>
+</html>
