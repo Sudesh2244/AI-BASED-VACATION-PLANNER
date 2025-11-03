@@ -1,226 +1,224 @@
-<!-- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>AI Vacation Planner — Create Account</title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Create Account — AI Vacation Planner</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
         :root {
             --accent-start: #6dd3f3;
             --accent-end: #7b61ff;
-            --card-bg: rgba(255, 255, 255, 0.92);
-            --muted: #6b7280;
         }
 
-        html, body {
-            height: 100%;
-            font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-            background: radial-gradient(1200px 600px at 10% 10%, rgba(123,97,255,0.12), transparent 8%),
-                        radial-gradient(1000px 500px at 90% 90%, rgba(109,211,243,0.08), transparent 8%),
-                        linear-gradient(120deg, var(--accent-start), var(--accent-end));
+        /* ===== Base Layout ===== */
+        body {
+            height: 100vh;
             margin: 0;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, var(--accent-end), var(--accent-start));
+            overflow: hidden;
+        }
+
+        /* ===== Background Image ===== */
+        .bg-img {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
+            filter: brightness(0.5) blur(2px);
+            z-index: 0;
+        }
+
+        /* ===== Floating Glow Orbs ===== */
+        .glow {
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            filter: blur(130px);
+            opacity: 0.5;
+            animation: float 8s infinite alternate ease-in-out;
+            z-index: 1;
+        }
+        .glow.one { top: 10%; left: 15%; background: #7b61ff; animation-delay: 0s; }
+        .glow.two { bottom: 10%; right: 20%; background: #6dd3f3; animation-delay: 1s; }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-40px) scale(1.1); }
+        }
+
+        /* ===== Glass Card ===== */
+        .card {
+            position: relative;
+            z-index: 10;
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 20px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 430px;
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: fadeInUp 1s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Logo Header ===== */
+        .brand {
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 2rem;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
         }
 
-        .auth-card {
-            width: 100%;
-            max-width: 980px;
-            display: grid;
-            grid-template-columns: 1fr 420px;
-            gap: 1.5rem;
-            align-items: center;
+        .brand img {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            object-fit: cover;
+            box-shadow: 0 4px 15px rgba(123,97,255,0.4);
         }
 
-        .promo {
-            position: relative;
-            background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
-            border-radius: 16px;
-            padding: 2rem;
-            color: white;
-            box-shadow: 0 10px 30px rgba(11,15,30,0.25);
+        .brand span {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #fff;
         }
 
-        .card {
-            background: var(--card-bg);
-            border-radius: 14px;
-            padding: 2rem;
-            box-shadow: 0 8px 30px rgba(11,15,30,0.12);
-            width: 100%;
-        }
-
-        .brand {
-            display: flex;
-            gap: .75rem;
-            align-items: center;
+        .card h2 {
+            text-align: center;
             margin-bottom: 1rem;
-        }
-
-        .brand .logo {
-            width: 48px;
-            height: 48px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
-            display: grid;
-            place-items: center;
-            color: white;
             font-weight: 700;
+            color: #fff;
         }
 
+        /* ===== Inputs ===== */
         .form-control {
-            border: 1px solid rgba(16,24,40,0.06);
-            padding: 0.9rem 0.9rem;
-            border-radius: 10px;
-            transition: box-shadow .18s ease, transform .08s ease;
+            border-radius: 12px;
+            border: none;
+            padding: 0.9rem;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
         }
 
         .form-control:focus {
-            outline: none;
-            box-shadow: 0 6px 18px rgba(123,97,255,0.12);
-            transform: translateY(-2px);
-            border-color: rgba(123,97,255,0.55);
+            background: rgba(255,255,255,0.35);
+            box-shadow: 0 0 0 2px rgba(255,255,255,0.4);
         }
 
-        .btn-cta {
-            background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
-            color: white;
-            border: none;
-            padding: .85rem 1rem;
-            border-radius: 10px;
-            font-weight: 600;
+        ::placeholder {
+            color: rgba(255,255,255,0.8);
+        }
+
+        /* ===== Button ===== */
+        button {
             width: 100%;
-            box-shadow: 0 8px 26px rgba(123,97,255,0.18);
-            transition: transform .14s ease, box-shadow .14s ease;
-        }
-
-        .btn-cta:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 18px 40px rgba(123,97,255,0.22);
-        }
-
-        .error {
-            color: #ff6b6b;
-            font-size: 0.875rem;
+            background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            padding: 0.9rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
             margin-top: 0.5rem;
         }
 
-        @media (max-width: 880px) {
-            .auth-card { grid-template-columns: 1fr; }
-            .promo { order: 2; padding: 1.25rem; }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(123,97,255,0.4);
+        }
+
+        /* ===== Alert Styling ===== */
+        .alert {
+            font-size: 0.9rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        /* ===== Footer ===== */
+        .card p {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            margin-top: 1.2rem;
+        }
+
+        .card a {
+            color: #fff;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .card a:hover {
+            text-decoration: underline;
         }
     </style>
 </head>
 
 <body>
-    <main class="auth-card">
-        <section class="promo">
-            <h2>Plan Better Holidays with AI</h2>
-            <p>Create your account to get started with smart travel planning</p>
-            <ul style="margin-top:1rem;list-style:none;padding:0;">
-                <li>✓ Personalized AI trip suggestions</li>
-                <li>✓ Budget-friendly itineraries</li>
-                <li>✓ Real-time travel insights</li>
-            </ul>
-        </section>
+    <div class="bg-img"></div>
+    <div class="glow one"></div>
+    <div class="glow two"></div>
 
-        <section class="card">
-            <div class="brand">
-                <div class="logo">AI</div>
-                <div>
-                    <div style="font-weight:600;">AI Vacation Planner</div>
-                    <div style="color:var(--muted);font-size:.9rem">Create your account</div>
+    <div class="card">
+        <!-- Logo + Title -->
+        <div class="brand">
+            <!-- Replace with your own logo -->
+            <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="AI Vacation Planner Logo">
+            <span>AI Vacation Planner</span>
+        </div>
+
+        <h2>Create Account</h2>
+
+        <!-- Django Messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'create_account' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+                <input type="text" name="full_name" class="form-control" placeholder="Full Name" required>
             </div>
+            <div class="mb-3">
+                <input type="text" name="username" class="form-control" placeholder="Username" required>
+            </div>
+            <div class="mb-3">
+                <input type="text" name="mobile_number" class="form-control" placeholder="Mobile Number" required>
+            </div>
+            <div class="mb-3">
+                <input type="password" name="password" class="form-control" placeholder="Password" required>
+            </div>
+            <div class="mb-3">
+                <input type="password" name="confirm_password" class="form-control" placeholder="Confirm Password" required>
+            </div>
+            <button type="submit">Create Account</button>
+        </form>
 
-            <!-- Django Alert Messages -->
-            {% if messages %}
-                <div class="mt-2">
-                    {% for message in messages %}
-                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                            {{ message }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-
-            <form action="{% url 'create_account' %}" method="POST" id="createForm" novalidate>
-                {% csrf_token %}
-
-                <div class="mb-3">
-                    <label class="form-label" style="color:var(--muted)">Full Name</label>
-                    <input type="text" class="form-control" name="full_name" required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label" style="color:var(--muted)">Username</label>
-                    <input type="text" class="form-control" name="username" required>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col">
-                        <label class="form-label" style="color:var(--muted)">Password</label>
-                        <input type="password" class="form-control" name="password" id="password" required>
-                    </div>
-                    <div class="col">
-                        <label class="form-label" style="color:var(--muted)">Confirm Password</label>
-                        <input type="password" class="form-control" name="confirm_password" id="confirm_password" required>
-                    </div>
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label" style="color:var(--muted)">Mobile Number</label>
-                    <input type="tel" class="form-control" name="mobile_number" required>
-                </div>
-
-                <div id="pwError" class="error" style="display:none">Passwords do not match</div>
-
-                <button type="submit" class="btn-cta mt-3">Create Account</button>
-
-                <div style="text-align:center;margin-top:1rem;">
-                    <a href="{% url 'login' %}" style="text-decoration:none;color:var(--muted)">
-                        Already have an account? 
-                        <span style="color:var(--accent-end);font-weight:600;">Sign in</span>
-                    </a>
-                </div>
-            </form>
-        </section>
-    </main>
-
-    <!-- Password Match Validation Script -->
-    <script>
-        (function(){
-            const form = document.getElementById('createForm');
-            const pw = document.getElementById('password');
-            const cpw = document.getElementById('confirm_password');
-            const err = document.getElementById('pwError');
-
-            function checkMatch(){
-                if(!pw.value || !cpw.value){ err.style.display='none'; return true; }
-                if(pw.value !== cpw.value){
-                    err.style.display='block';
-                    return false;
-                }
-                err.style.display='none';
-                return true;
-            }
-
-            pw.addEventListener('input', checkMatch);
-            cpw.addEventListener('input', checkMatch);
-
-            form.addEventListener('submit', function(e){
-                if(!checkMatch()){
-                    e.preventDefault();
-                    cpw.focus();
-                }
-            });
-        })();
-    </script>
+        <p>Already have an account?
+            <a href="{% url 'login' %}">Login</a>
+        </p>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
-</html> -->
+</html>

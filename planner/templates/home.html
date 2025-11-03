@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Vacation Planner — Home</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- Load Poppins font (from login page) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --accent-start: #6dd3f3;
+            --accent-end: #7b61ff;
+            --card-bg: rgba(255, 255, 255, 0.18);
+            --card-bg-hover: rgba(255, 255, 255, 0.25);
+            --muted: rgba(255, 255, 255, 0.75);
+        }
+
+        /* === Base === */
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            min-height: 100vh;
+            color: white;
+            padding-top: 80px; /* Offset for fixed navbar */
+        }
+
+        /* === Background Image === */
+        .bg-img {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("https://th.bing.com/th/id/OIP.Tldi0eeF9-Hd9dvvUaZT6QHaFj?w=237&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3") center/cover no-repeat;
+            filter: brightness(0.5) blur(2px);
+            z-index: -2;
+        }
+
+        /* === Floating Gradient Lights === */
+        .glow {
+            position: fixed;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            filter: blur(130px);
+            opacity: 0.5;
+            animation: float 8s infinite alternate ease-in-out;
+            z-index: -1;
+        }
+        .glow.one { top: 10%; left: 15%; background: #7b61ff; animation-delay: 0s; }
+        .glow.two { bottom: 10%; right: 20%; background: #6dd3f3; animation-delay: 1s; }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-40px) scale(1.1); }
+        }
+
+        /* === Glass Navbar === */
+        .navbar.glass-nav {
+            backdrop-filter: blur(20px);
+            background: rgba(255,255,255,0.08);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            border-bottom: 1px solid rgba(255,255,255,0.25);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+        }
+
+        .navbar-brand, .nav-link, .navbar-text {
+            color: white !important;
+        }
+        .nav-link:hover {
+            color: var(--accent-start) !important;
+        }
+
+        /* === Glass Card Style === */
+        .glass-card {
+            backdrop-filter: blur(22px);
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        /* === Hero Section === */
+        .hero h1 {
+            font-weight: 700;
+            font-size: clamp(2rem, 5vw, 2.8rem);
+        }
+        .hero p {
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            color: var(--muted);
+        }
+        .btn-cta-light {
+            background: rgba(255,255,255,0.9);
+            color: var(--accent-end);
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .btn-cta-light:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255,255,255,0.3);
+            background: white;
+            color: var(--accent-end);
+        }
+
+        /* === Feature Cards === */
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .feature-card:hover {
+            transform: translateY(-6px);
+            background: var(--card-bg-hover);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+        }
+        .feature-card i {
+            font-size: 2rem;
+            color: var(--accent-start);
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+        .feature-card h5 {
+            font-weight: 600;
+            color: white;
+        }
+        .feature-card p {
+            color: var(--muted);
+            font-size: 0.9rem;
+            flex-grow: 1;
+        }
+
+        /* === Modal Styling === */
+        .modal-content {
+            backdrop-filter: blur(22px);
+            background: rgba(40, 40, 70, 0.85); /* Darker glass for modal */
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 20px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+            color: white;
+        }
+        .modal-header { border-bottom: 1px solid rgba(255,255,255,0.2); }
+        .modal-footer { border-top: 1px solid rgba(255,255,255,0.2); }
+        .modal-body .form-label { color: var(--muted); }
+        .modal-body .form-control {
+            border: none;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.15);
+            color: white;
+            padding: 0.9rem;
+        }
+        .modal-body .form-control:focus {
+            background: rgba(255,255,255,0.25);
+            box-shadow: 0 0 0 2px rgba(123,97,255,0.5);
+            outline: none;
+        }
+        .modal-body ::placeholder { color: rgba(255,255,255,0.7); }
+        .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+        
+        .loading-indicator {
+            display: none;
+            text-align: center;
+            text-info: mb-3;
+        }
+        .error-message {
+            display: none;
+        }
+
+        /* === Itinerary Result (in Modal) === */
+        #geminiResultModalBody h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--accent-start);
+            margin-top: 1.5rem;
+        }
+        #geminiResultModalBody ul { list-style-type: disc; padding-left: 20px; }
+
+        /* === Animation === */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* === Footer === */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-top: 2rem;
+        }
+
+    </style>
+</head>
+
+<body>
+    <!-- Background -->
+    <div class="bg-img"></div>
+    <div class="glow one"></div>
+    <div class="glow two"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg glass-nav">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <span style="background: linear-gradient(90deg, var(--accent-start), var(--accent-end)); 
+                -webkit-background-clip: text; color: transparent;">AI Vacation Planner</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <span class="navbar-text me-3">
+                            Hi, {{ username|default:'Guest' }}!
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <!-- Assumes you have a URL named 'logout' -->
+                        <a class="btn btn-outline-light btn-sm" href="{% url 'logout' %}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container my-4">
+
+        <!-- Django Messages -->
+        {% if messages %}
+            <div class="glass-card p-3 mb-4" style="animation:none;">
+                {% for message in messages %}
+                    <div class="alert 
+                        {% if message.tags == 'success' %} alert-success
+                        {% elif message.tags == 'error' %} alert-danger
+                        {% else %} alert-info {% endif %}
+                        alert-dismissible fade show mb-0" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Hero Section -->
+        <section class="glass-card hero text-center">
+            <h1>Welcome to Your Travel Dashboard ✈️</h1>
+            <p>Explore AI-powered trip ideas, plan smart itineraries, and make your next vacation unforgettable.</p>
+            <button type="button" class="btn btn-cta-light mt-3" data-bs-toggle="modal" data-bs-target="#planModal">
+                Start Planning
+            </button>
+        </section>
+
+        <!-- Feature Section -->
+        <section class="row g-4">
+            <div class="col-md-3">
+                <div class="feature-card" data-bs-toggle="modal" data-bs-target="#planModal">
+                    <div>
+                        <i class="bi bi-calendar-event"></i>
+                        <h5>Itinerary Builder</h5>
+                        <p>Organize your day-to-day schedule effortlessly.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card" data-bs-toggle="modal" data-bs-target="#destinationIdeasModal">
+                    <div>
+                        <i class="bi bi-lightbulb"></i>
+                        <h5>Destination Ideas ✨</h5>
+                        <p>Get AI-powered destination ideas based on your interests.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card" data-bs-toggle="modal" data-bs-target="#packingListModal">
+                    <div>
+                        <i class="bi bi-briefcase"></i>
+                        <h5>Packing List ✨</h5>
+                        <p>Generate a smart packing list for your specific trip.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card" data-bs-toggle="modal" data-bs-target="#localTipsModal">
+                    <div>
+                        <i class="bi bi-signpost-split"></i>
+                        <h5>Local 'Must-Dos' ✨</h5>
+                        <p>Discover unique, non-touristy gems for any city.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- NOTE: The Itinerary Result Section that was here has been removed. 
+             All results now show in the #geminiResultModal for a cleaner UI. -->
+        
+    </main>
+
+    <!-- ========= MODALS ========= -->
+
+    <!-- 1. Main Planning Modal (Itinerary) -->
+    <div class="modal fade" id="planModal" tabindex="-1" aria-labelledby="planModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="planModalLabel">Plan Your Adventure!</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="planForm">
+                        <div class="mb-3">
+                            <label for="plan_destination" class="form-label">Where are you going?</label>
+                            <input type="text" class="form-control" id="plan_destination" required placeholder="e.g., London, The Mountains">
+                        </div>
+                        <div class="mb-3">
+                            <label for="plan_duration" class="form-label">How many days?</label>
+                            <input type="number" class="form-control" id="plan_duration" required min="1" max="14" value="3">
+                        </div>
+                        <div class="mb-3">
+                            <label for="plan_interests" class="form-label">What are your interests?</label>
+                            <textarea class="form-control" id="plan_interests" rows="3" placeholder="e.g., Museums, hiking, food, history"></textarea>
+                        </div>
+                        <div id="planLoadingIndicator" class="loading-indicator">
+                            <div class="spinner-border spinner-border-sm" role="status"></div>
+                            Generating your personalized trip...
+                        </div>
+                        <div id="planErrorMessage" class="alert alert-danger error-message"></div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-cta-light" style="background: linear-gradient(90deg, var(--accent-start), var(--accent-end)); color: white;">
+                                Generate Itinerary
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Destination Ideas Modal -->
+    <div class="modal fade" id="destinationIdeasModal" tabindex="-1" aria-labelledby="destinationIdeasModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="destinationIdeasModalLabel">Find Destination Ideas ✨</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="destinationIdeasForm">
+                        <div class="mb-3">
+                            <label for="ideas_interests" class="form-label">What are your interests?</label>
+                            <textarea class="form-control" id="ideas_interests" rows="4" required placeholder="e.g., A relaxing beach vacation with good food, a budget-friendly city break in Europe, or hiking in South America."></textarea>
+                        </div>
+                        <div id="ideasLoadingIndicator" class="loading-indicator">
+                            <div class="spinner-border spinner-border-sm" role="status"></div>
+                            Finding destinations...
+                        </div>
+                        <div id="ideasErrorMessage" class="alert alert-danger error-message"></div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-cta-light" style="background: linear-gradient(90deg, var(--accent-start), var(--accent-end)); color: white;">
+                                Get Ideas
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Packing List Modal -->
+    <div class="modal fade" id="packingListModal" tabindex="-1" aria-labelledby="packingListModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="packingListModalLabel">Generate Packing List ✨</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="packingListForm">
+                        <div class="mb-3">
+                            <label for="pack_destination" class="form-label">Where are you going?</label>
+                            <input type="text" class="form-control" id="pack_destination" required placeholder="e.g., Costa Rica">
+                        </div>
+                        <div class="mb-3">
+                            <label for="pack_duration" class="form-label">How many days?</label>
+                            <input type="number" class="form-control" id="pack_duration" required min="1" max="90" value="7">
+                        </div>
+                        <div class="mb-3">
+                            <label for="pack_activities" class="form-label">Main Activities?</label>
+                            <textarea class="form-control" id="pack_activities" rows="3" placeholder="e.g., Hiking, swimming, fancy dinners, and exploring cities."></textarea>
+                        </div>
+                        <div id="packLoadingIndicator" class="loading-indicator">
+                            <div class="spinner-border spinner-border-sm" role="status"></div>
+                            Creating your packing list...
+                        </div>
+                        <div id="packErrorMessage" class="alert alert-danger error-message"></div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-cta-light" style="background: linear-gradient(90deg, var(--accent-start), var(--accent-end)); color: white;">
+                                Create List
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Local 'Must-Dos' Modal -->
+    <div class="modal fade" id="localTipsModal" tabindex="-1" aria-labelledby="localTipsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="localTipsModalLabel">Find Local 'Must-Dos' ✨</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="localTipsForm">
+                        <div class="mb-3">
+                            <label for="tips_destination" class="form-label">Enter a Destination:</label>
+                            <input type="text" class="form-control" id="tips_destination" required placeholder="e.g., Kyoto, Japan">
+                        </div>
+                        <div id="tipsLoadingIndicator" class="loading-indicator">
+                            <div class="spinner-border spinner-border-sm" role="status"></div>
+                            Searching for local gems...
+                        </div>
+                        <div id="tipsErrorMessage" class="alert alert-danger error-message"></div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-cta-light" style="background: linear-gradient(90deg, var(--accent-start), var(--accent-end)); color: white;">
+                                Find Tips
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Reusable Result Modal -->
+    <div class="modal fade" id="geminiResultModal" tabindex="-1" aria-labelledby="geminiResultModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="geminiResultModalTitle">Your Result ✨</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="geminiResultModalBody">
+                    <!-- AI content will be injected here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Footer -->
+    <footer>
+        © 2025 AI Vacation Planner — Designed for Smart Travelers 🌍
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- AI Planner JavaScript -->
+    <script>
+        // --- Global Variables (Mandatory for Canvas Environment) ---
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+        
+        // Safety checks for global variables (Standard practice for the environment)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        // --- Utility Functions ---
+        function markdownToHtml(markdown) {
+            let html = markdown.replace(/\r\n/g, '\n'); // Normalize line endings
+            
+            // Headings (H2 for days, H3 for activities)
+            html = html.replace(/^##\s*(.*)$/gm, '<h3>$1</h3>');
+            html = html.replace(/^#\s*(.*)$/gm, '<h2>$1</h2>');
+            
+            // Bold
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // Unordered Lists
+            html = html.replace(/^\s*[\*-]\s+(.*)$/gm, '<li>$1</li>');
+            html = html.replace(/<\/li>\n<li>/g, '</li><li>'); // Join adjacent list items
+            html = html.replace(/(<li>.*<\/li>)/gms, '<ul>$1</ul>');
+            
+            // Paragraphs
+            html = html.split('\n\n').map(p => {
+                if (p.startsWith('<ul>') || p.startsWith('<h')) return p;
+                return p.length > 0 ? `<p>${p.replace(/\n/g, '<br>')}</p>` : '';
+            }).join('');
+
+            // Cleanup
+            html = html.replace(/<\/ul>\s*<ul>/g, ''); // Fix split lists
+            html = html.replace(/<p><\/p>/g, '');
+            return html;
+        }
+
+        async function fetchWithBackoff(payload, retries = 0) {
+            const maxRetries = 5;
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    if (response.status === 429 && retries < maxRetries) {
+                        const delay = Math.pow(2, retries) * 1000 + Math.floor(Math.random() * 1000);
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        return fetchWithBackoff(payload, retries + 1);
+                    }
+                    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+                }
+                return response.json();
+
+            } catch (error) {
+                if (retries < maxRetries) {
+                    const delay = Math.pow(2, retries) * 1000 + Math.floor(Math.random() * 1000);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return fetchWithBackoff(payload, retries + 1);
+                }
+                throw new Error(`Failed to fetch content after ${maxRetries} retries.`);
+            }
+        }
+
+        /**
+         * A helper function to show the Gemini result in the reusable modal.
+         * @param {bootstrap.Modal} inputModal - The modal object to hide.
+         * @param {bootstrap.Modal} resultModal - The result modal object to show.
+         * @param {string} title - The title for the result modal.
+         * @param {string} htmlContent - The HTML content for the result modal body.
+         */
+        function showResultModal(inputModal, resultModal, title, htmlContent) {
+            inputModal.hide();
+            document.getElementById('geminiResultModalTitle').textContent = title;
+            document.getElementById('geminiResultModalBody').innerHTML = htmlContent;
+            resultModal.show();
+        }
+
+        /**
+         * A helper function to handle the UI state for a form submission.
+         * @param {string} formId - The ID of the form being submitted.
+         * @param {boolean} isLoading - Whether to show the loading state.
+         * @param {string} [errorText] - Optional error message to display.
+         */
+        function setFormState(formId, isLoading, errorText = '') {
+            const form = document.getElementById(formId);
+            const loadingIndicator = document.getElementById(formId.replace('Form', 'LoadingIndicator'));
+            const errorMessage = document.getElementById(formId.replace('Form', 'ErrorMessage'));
+            const submitButton = form.querySelector('button[type="submit"]');
+
+            if (isLoading) {
+                loadingIndicator.style.display = 'block';
+                errorMessage.style.display = 'none';
+                submitButton.disabled = true;
+            } else {
+                loadingIndicator.style.display = 'none';
+                submitButton.disabled = false;
+                if (errorText) {
+                    errorMessage.textContent = errorText;
+                    errorMessage.style.display = 'block';
+                } else {
+                    errorMessage.style.display = 'none';
+                }
+            }
+        }
+        
+        // --- Core Application Logic ---
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // Check if Bootstrap is loaded
+            if (typeof bootstrap === 'undefined') {
+                console.error("Bootstrap is not loaded.");
+                return;
+            }
+
+            // --- Modal Instances ---
+            const planModal = new bootstrap.Modal(document.getElementById('planModal'));
+            const destinationIdeasModal = new bootstrap.Modal(document.getElementById('destinationIdeasModal'));
+            const packingListModal = new bootstrap.Modal(document.getElementById('packingListModal'));
+            const localTipsModal = new bootstrap.Modal(document.getElementById('localTipsModal'));
+            const geminiResultModal = new bootstrap.Modal(document.getElementById('geminiResultModal'));
+
+            // --- 1. Itinerary Planner Form ---
+            document.getElementById('planForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                setFormState('planForm', true);
+
+                const destination = document.getElementById('plan_destination').value;
+                const duration = document.getElementById('plan_duration').value;
+                const interests = document.getElementById('plan_interests').value || "general sightseeing and fun, safe activities";
+                
+                const userQuery = `Create a detailed ${duration}-day travel itinerary for a trip to ${destination}. The traveler is interested in: ${interests}. Please focus on positive, safe, and exciting, age-appropriate activities.`;
+                const systemPrompt = "You are an expert, friendly AI travel agent. Create a fun, adventurous, and safe travel itinerary. Structure the response using clear Markdown headings (use '## Day X' for each day) and bulleted lists for activities.";
+                
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    tools: [{ "google_search": {} }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                };
+                
+                try {
+                    const result = await fetchWithBackoff(payload);
+                    const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    
+                    if (generatedText) {
+                        const htmlContent = markdownToHtml(generatedText);
+                        showResultModal(planModal, geminiResultModal, `Your ${duration}-Day Itinerary ✨`, htmlContent);
+                    } else {
+                        throw new Error('No content generated. Please try a different prompt.');
+                    }
+                } catch (error) {
+                    console.error("Plan Generation Error:", error);
+                    setFormState('planForm', false, `Oops! ${error.message}`);
+                } finally {
+                    // Only re-enable if no error was shown
+                    if (!document.getElementById('planErrorMessage').style.display.includes('block')) {
+                         setFormState('planForm', false);
+                    }
+                }
+            });
+
+            // --- 2. Destination Ideas Form ---
+            document.getElementById('destinationIdeasForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                setFormState('destinationIdeasForm', true);
+
+                const interests = document.getElementById('ideas_interests').value;
+                const userQuery = `I'm looking for travel destination ideas. My interests are: ${interests}. Please suggest 5 specific destinations and for each, provide a 2-3 sentence reason why it's a good fit.`;
+                const systemPrompt = "You are a creative and knowledgeable travel expert. Provide 5 exciting and well-reasoned destination suggestions based on the user's interests. Format the response clearly using Markdown with headings for each destination and bullet points for reasons.";
+
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                };
+
+                try {
+                    const result = await fetchWithBackoff(payload);
+                    const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (generatedText) {
+                        const htmlContent = markdownToHtml(generatedText);
+                        showResultModal(destinationIdeasModal, geminiResultModal, 'Your Destination Ideas ✨', htmlContent);
+                    } else {
+                        throw new Error('No content generated. Please try a different prompt.');
+                    }
+                } catch (error) {
+                    console.error("Destination Ideas Error:", error);
+                    setFormState('destinationIdeasForm', false, `Oops! ${error.message}`);
+                } finally {
+                    if (!document.getElementById('ideasErrorMessage').style.display.includes('block')) {
+                         setFormState('destinationIdeasForm', false);
+                    }
+                }
+            });
+
+            // --- 3. Packing List Form ---
+            document.getElementById('packingListForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                setFormState('packingListForm', true);
+
+                const destination = document.getElementById('pack_destination').value;
+                const duration = document.getElementById('pack_duration').value;
+                const activities = document.getElementById('pack_activities').value || "general tourism";
+                
+                const userQuery = `Create a comprehensive packing list for a ${duration}-day trip to ${destination}. The main activities will be: ${activities}.`;
+                const systemPrompt = "You are an expert packer. Create a detailed, organized packing list. Use Markdown headings for categories (e.g., Clothing, Toiletries, Electronics, Documents) and bulleted lists for items. Be smart about quantity based on duration.";
+
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                };
+
+                try {
+                    const result = await fetchWithBackoff(payload);
+                    const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (generatedText) {
+                        const htmlContent = markdownToHtml(generatedText);
+                        showResultModal(packingListModal, geminiResultModal, 'Your Packing List ✨', htmlContent);
+                    } else {
+                        throw new Error('No content generated. Please try a different prompt.');
+                    }
+                } catch (error) {
+                    console.error("Packing List Error:", error);
+                    setFormState('packingListForm', false, `Oops! ${error.message}`);
+                } finally {
+                    if (!document.getElementById('packErrorMessage').style.display.includes('block')) {
+                         setFormState('packingListForm', false);
+                    }
+                }
+            });
+
+            // --- 4. Local 'Must-Dos' Form ---
+            document.getElementById('localTipsForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                setFormState('localTipsForm', true);
+
+                const destination = document.getElementById('tips_destination').value;
+                const userQuery = `What are 3-5 unique, non-touristy 'must-do' activities or local gems in ${destination}?`;
+                const systemPrompt = "You are a local expert and travel insider. Use Google Search to find specific, interesting, and unique activities for the user's destination that go beyond the typical tourist traps. Format as a simple list with brief explanations.";
+
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    tools: [{ "google_search": {} }], // Use Google Search for this!
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                };
+
+                try {
+                    const result = await fetchWithBackoff(payload);
+                    const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (generatedText) {
+                        const htmlContent = markdownToHtml(generatedText);
+                        showResultModal(localTipsModal, geminiResultModal, `Local Must-Dos in ${destination} ✨`, htmlContent);
+                    } else {
+                        throw new Error('No content generated. Please try a different prompt.');
+                    }
+                } catch (error) {
+                    console.error("Local Tips Error:", error);
+                    setFormState('localTipsForm', false, `Oops! ${error.message}`);
+                } finally {
+                    if (!document.getElementById('tipsErrorMessage').style.display.includes('block')) {
+                         setFormState('localTipsForm', false);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
