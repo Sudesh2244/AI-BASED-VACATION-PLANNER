@@ -42,36 +42,37 @@ def CAccount(request):
 
     return render(request, 'create_account.html')
 
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from django.contrib.auth.hashers import check_password
+from .models import UserAccount
 
 def login(request):
     if request.method == "POST":
-        login_input = request.POST.get("login_input")
-        password = request.POST.get("password")
+        username_input = request.POST.get("username_input", "").strip()
+        phone_input = request.POST.get("phone_input", "").strip()
+        password = request.POST.get("password", "").strip()
+
+        login_input = username_input or phone_input
 
         try:
-            # 1️⃣ Try to find by username or mobile
-            user = UserAccount.objects.filter(username=login_input).first()
-            user = UserAccount.objects.filter(mobile_number=login_input).first()
-           # user = UserAccount.objects.filter(password=login_input).first()
+            user = None
+            user = UserAccount.objects.filter(username__iexact=login_input).first()
             if not user:
                 user = UserAccount.objects.filter(mobile_number=login_input).first()
 
-            # 2️⃣ Validate password
             if user and check_password(password, user.password):
-                # Store session manually (since we’re not using Django’s auth User)
-              #  request.session["user_id"] = user.id
+                request.session["user_id"] = user.id
                 request.session["username"] = user.username
-                request.session["password"] = user.password
-
                 messages.success(request, f"Welcome back, {user.fullname}!")
-                return redirect("home")  # Change this to your home/dashboard route
-            else:
-                messages.error(request, "Invalid username, mobile, or password.")
-                return redirect("login")
+                return redirect("home")
+
+            messages.error(request, "Invalid username, mobile number, or password.")
+            return redirect("login")
 
         except Exception as e:
-            print(e)
-            messages.error(request, "Something went wrong. Please try again.")
+            print("Login error:", e)
+            messages.error(request, "Something went wrong.")
             return redirect("login")
 
     return render(request, "login.html")
@@ -86,3 +87,14 @@ def logout_view(request):
     request.session.flush()
     messages.success(request, "You have been logged out successfully.")
     return redirect("login")  # Redirect to your login page
+def profile_view(request):
+    user_id = request.session.get("user_id")
+    if not user_id:
+        return redirect("login")
+
+    try:
+        user = UserAccount.objects.get(id=user_id)
+    except UserAccount.DoesNotExist:
+        return redirect("login")
+
+    return render(request, "profile.html", {"user": user})
