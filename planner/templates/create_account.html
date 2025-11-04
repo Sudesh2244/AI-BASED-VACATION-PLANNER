@@ -12,7 +12,6 @@
             --accent-end: #7b61ff;
         }
 
-        /* ===== Base Layout ===== */
         body {
             height: 100vh;
             margin: 0;
@@ -24,18 +23,16 @@
             overflow: hidden;
         }
 
-        /* ===== Background Image ===== */
         .bg-img {
             position: fixed;
             top: 0; left: 0;
             width: 100%;
             height: 100%;
-            background: url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
+            background: url("https://th.bing.com/th/id/OIP.Tldi0eeF9-Hd9dvvUaZT6QHaFj?w=237&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3") center/cover no-repeat;
             filter: brightness(0.5) blur(2px);
             z-index: 0;
         }
 
-        /* ===== Floating Glow Orbs ===== */
         .glow {
             position: absolute;
             width: 350px;
@@ -54,7 +51,6 @@
             100% { transform: translateY(-40px) scale(1.1); }
         }
 
-        /* ===== Glass Card ===== */
         .card {
             position: relative;
             z-index: 10;
@@ -75,7 +71,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* ===== Logo Header ===== */
         .brand {
             display: flex;
             align-items: center;
@@ -105,7 +100,6 @@
             color: #fff;
         }
 
-        /* ===== Inputs ===== */
         .form-control {
             border-radius: 12px;
             border: none;
@@ -125,7 +119,6 @@
             color: rgba(255,255,255,0.8);
         }
 
-        /* ===== Button ===== */
         button {
             width: 100%;
             background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
@@ -143,14 +136,12 @@
             box-shadow: 0 6px 20px rgba(123,97,255,0.4);
         }
 
-        /* ===== Alert Styling ===== */
         .alert {
             font-size: 0.9rem;
             border-radius: 10px;
             margin-bottom: 1rem;
         }
 
-        /* ===== Footer ===== */
         .card p {
             text-align: center;
             color: rgba(255,255,255,0.9);
@@ -175,16 +166,13 @@
     <div class="glow two"></div>
 
     <div class="card">
-        <!-- Logo + Title -->
         <div class="brand">
-            <!-- Replace with your own logo -->
             <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="AI Vacation Planner Logo">
             <span>AI Vacation Planner</span>
         </div>
 
         <h2>Create Account</h2>
 
-        <!-- Django Messages -->
         {% if messages %}
             {% for message in messages %}
                 <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -204,6 +192,10 @@
             </div>
             <div class="mb-3">
                 <input type="text" name="mobile_number" class="form-control" placeholder="Mobile Number" required>
+            </div>
+            <!-- 💌 Added Email Field -->
+            <div class="mb-3">
+                <input type="email" name="email" class="form-control" placeholder="Email Address" required>
             </div>
             <div class="mb-3">
                 <input type="password" name="password" class="form-control" placeholder="Password" required>
