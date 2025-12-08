@@ -1,0 +1,527 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>RedKnot — AI Vacation Planner</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+    <style>
+        :root{
+            --red:#e5092f;
+            --red-soft:#ff4b5c;
+            --bg1:#140005;
+            --bg2:#280006;
+            --glass:rgba(255,255,255,0.04);
+            --glass-2:rgba(255,255,255,0.02);
+            --text-main:#ffffff;
+            --text-sub:rgba(255,255,255,0.78);
+        }
+
+        *{margin:0;padding:0;box-sizing:border-box}
+        html,body{height:100%}
+
+        body{
+            font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+            background:
+                radial-gradient(circle at top left,#f97373 0,transparent 45%),
+                radial-gradient(circle at bottom right,#7f1d1d 0,transparent 50%),
+                linear-gradient(135deg,var(--bg1),var(--bg2));
+            color:var(--text-main);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            overflow:hidden;
+            -webkit-font-smoothing:antialiased;
+        }
+
+        .shell{
+            width:min(880px,96vw);
+            height:min(520px,90vh);
+            border-radius:26px;
+            background:linear-gradient(145deg,rgba(255,255,255,0.05),rgba(255,255,255,0.01));
+            box-shadow:
+                0 32px 80px rgba(0,0,0,0.65),
+                inset 0 0 0 1px rgba(255,255,255,0.06);
+            padding:26px 32px;
+            position:relative;
+            overflow:hidden;
+            display:grid;
+            grid-template-columns: minmax(0,1.2fr) minmax(0,1fr);
+            gap:14px;
+            transform-origin:center;
+            animation: shellIn 800ms cubic-bezier(.18,.9,.28,1);
+        }
+
+        @keyframes shellIn{
+            from{opacity:0;transform:translateY(20px) scale(.98)}
+            to{opacity:1;transform:translateY(0) scale(1)}
+        }
+
+        /* soft background orbs */
+        .orb{
+            position:absolute;
+            border-radius:999px;
+            filter:blur(40px);
+            opacity:.65;
+            pointer-events:none;
+        }
+        .orb.orb-1{width:260px;height:260px;background:rgba(248,113,113,.6);top:-60px;left:-40px;animation: float1 12s ease-in-out infinite;}
+        .orb.orb-2{width:220px;height:220px;background:rgba(248,250,252,.25);bottom:-50px;right:-40px;animation: float2 14s ease-in-out infinite;}
+        .orb.orb-3{width:180px;height:180px;background:rgba(248,113,113,.35);bottom:40px;left:40%;animation: float3 16s ease-in-out infinite;}
+
+        @keyframes float1{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(30px,20px,0)}}
+        @keyframes float2{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-25px,-10px,0)}}
+        @keyframes float3{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-30px,0)}}
+
+        /* LEFT – logo + animated orbit and “destination cards” */
+        .left{
+            position:relative;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+
+        .logo-orbit{
+            position:relative;
+            width:220px;
+            height:220px;
+            border-radius:50%;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background:radial-gradient(circle at 20% 0,rgba(255,255,255,.12),rgba(255,255,255,0.02));
+            box-shadow:
+                0 20px 40px rgba(0,0,0,0.75),
+                0 0 0 1px rgba(248,250,252,0.06);
+            backdrop-filter: blur(8px);
+        }
+
+        .logo-orbit::before{
+            /* dashed outer ring */
+            content:"";
+            position:absolute;
+            inset:-14px;
+            border-radius:50%;
+            border:1px dashed rgba(255,255,255,0.45);
+            animation: rotateRing 22s linear infinite;
+            opacity:.7;
+        }
+
+        .logo-orbit::after{
+            /* glowing ring */
+            content:"";
+            position:absolute;
+            inset:-2px;
+            border-radius:50%;
+            border:1px solid rgba(255,255,255,0.18);
+            box-shadow:0 0 30px rgba(248,113,113,0.55);
+            opacity:.7;
+        }
+
+        @keyframes rotateRing{
+            to{transform:rotate(360deg)}
+        }
+
+        .logo-core{
+            width:140px;
+            height:140px;
+            border-radius:30px;
+            background: #c8102e;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            position:relative;
+            overflow:hidden;
+            box-shadow:
+                0 16px 40px rgba(0,0,0,0.8),
+                0 0 0 1px rgba(255,255,255,0.4);
+        }
+
+        .logo-core::before{
+            /* subtle top highlight */
+            content:"";
+            position:absolute;
+            inset:-30%;
+            background:radial-gradient(circle at top,rgba(255,255,255,0.4),transparent 55%);
+            opacity:0.6;
+            mix-blend-mode:screen;
+        }
+
+        .logo-core img{
+            width:70%;
+            height:auto;
+            object-fit:contain;
+            position:relative;
+            z-index:1;
+            transform:scale(1);
+            animation: logoPulse 2.4s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse{
+            0%,100%{transform:scale(1)}
+            50%{transform:scale(1.04)}
+        }
+
+        /* destination / security cards floating around logo */
+        .floating-card{
+            position:absolute;
+            padding:9px 11px;
+            border-radius:14px;
+            background:rgba(15,23,42,0.9);
+            border:1px solid rgba(248,250,252,0.25);
+            font-size:11px;
+            color:var(--text-sub);
+            display:flex;
+            align-items:center;
+            gap:6px;
+            backdrop-filter: blur(8px);
+            box-shadow:0 10px 25px rgba(0,0,0,0.5);
+            transform-style:preserve-3d;
+        }
+
+        .floating-dot{
+            width:8px;
+            height:8px;
+            border-radius:999px;
+            background:var(--red);
+            box-shadow:0 0 10px rgba(248,113,113,0.9);
+        }
+
+        .card-1{top:14%;left:4%;animation: cardFloat1 6s ease-in-out infinite;}
+        .card-2{bottom:16%;left:8%;animation: cardFloat2 7s ease-in-out infinite;}
+        .card-3{top:18%;right:0;animation: cardFloat3 6.5s ease-in-out infinite;}
+
+        @keyframes cardFloat1{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-10px,-10px,0)}}
+        @keyframes cardFloat2{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-6px,10px,0)}}
+        @keyframes cardFloat3{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(12px,-8px,0)}}
+
+        /* RIGHT – copy + progress + tips */
+        .right{
+            position:relative;
+            padding-left:10px;
+            display:flex;
+            flex-direction:column;
+            justify-content:center;
+            gap:16px;
+            z-index:1;
+        }
+
+        .pill{
+            display:inline-flex;
+            align-items:center;
+            gap:8px;
+            font-size:11px;
+            text-transform:uppercase;
+            letter-spacing:.16em;
+            padding:4px 10px;
+            border-radius:999px;
+            background:rgba(0,0,0,0.6);
+            border:1px solid rgba(248,250,252,0.24);
+            color:var(--text-sub);
+        }
+        .pill-dot{
+            width:7px;
+            height:7px;
+            border-radius:999px;
+            background:#22c55e;
+            box-shadow:0 0 10px rgba(34,197,94,0.8);
+        }
+
+        .title{
+            font-size: clamp(1.7rem, 1.9vw + 1rem, 2.1rem);
+            font-weight:730;
+            letter-spacing:.04em;
+        }
+        .title span{color:#ffe5e5;}
+
+        .subtitle{
+            font-size:13px;
+            color:var(--text-sub);
+            max-width:28rem;
+            line-height:1.5;
+        }
+
+        .timeline{
+            display:flex;
+            flex-wrap:wrap;
+            gap:8px;
+            margin-top:4px;
+        }
+
+        .step{
+            flex:1 1 110px;
+            padding:7px 9px;
+            border-radius:12px;
+            background:rgba(0,0,0,0.6);
+            border:1px solid rgba(248,250,252,0.18);
+            font-size:11px;
+            position:relative;
+            overflow:hidden;
+        }
+        .step-label{
+            font-size:10px;
+            text-transform:uppercase;
+            letter-spacing:.16em;
+            color:rgba(248,250,252,0.6);
+        }
+        .step-title{
+            margin-top:4px;
+            color:#fef2f2;
+        }
+        .step-bar{
+            position:absolute;
+            left:6%;
+            bottom:2px;
+            width:88%;
+            height:2px;
+            border-radius:999px;
+            background:rgba(148,163,184,0.35);
+            overflow:hidden;
+        }
+        .step-bar::before{
+            content:"";
+            position:absolute;
+            inset:0;
+            transform-origin:left;
+            background:linear-gradient(90deg,#fff,var(--red-soft));
+            animation:stepFill 4.2s ease-in-out infinite;
+        }
+        .step-2 .step-bar::before{animation-delay:.4s;}
+        .step-3 .step-bar::before{animation-delay:.8s;}
+
+        @keyframes stepFill{
+            0%{transform:scaleX(0);opacity:0}
+            10%{opacity:1}
+            60%{transform:scaleX(1);opacity:1}
+            100%{transform:scaleX(0);opacity:.3}
+        }
+
+        /* progress strip */
+        .progress-wrapper{
+            margin-top:10px;
+            padding:8px 10px;
+            border-radius:999px;
+            background:rgba(0,0,0,0.7);
+            border:1px solid rgba(248,250,252,0.2);
+            display:flex;
+            align-items:center;
+            gap:10px;
+        }
+
+        .shield-icon{
+            width:24px;
+            height:24px;
+            border-radius:999px;
+            border:1px solid rgba(248,250,252,0.35);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:13px;
+            box-shadow:0 0 10px rgba(0,0,0,0.7);
+        }
+
+        .progress-bar{
+            flex:1;
+            height:7px;
+            border-radius:999px;
+            background:rgba(148,163,184,0.35);
+            overflow:hidden;
+            position:relative;
+        }
+
+        .progress-fill{
+            position:absolute;
+            inset:0;
+            width:0%;
+            border-radius:inherit;
+            background:linear-gradient(90deg,#fff,var(--red-soft));
+            box-shadow:0 0 18px rgba(254,226,226,0.9);
+            transition:width .35s ease-out;
+        }
+
+        .progress-text{
+            font-size:11px;
+            color:var(--text-sub);
+            min-width:42px;
+            text-align:right;
+        }
+
+        .tip{
+            margin-top:8px;
+            font-size:12px;
+            color:rgba(255,255,255,0.8);
+            display:flex;
+            align-items:center;
+            gap:6px;
+        }
+        .tip-label{
+            font-size:10px;
+            text-transform:uppercase;
+            letter-spacing:.16em;
+            opacity:.7;
+        }
+
+        /* mobile */
+        @media (max-width:720px){
+            .shell{
+                grid-template-columns:1fr;
+                height:auto;
+                padding:22px 20px 26px;
+            }
+            .left{order:2;margin-top:10px;}
+            .right{order:1;padding-left:0;}
+        }
+
+    </style>
+</head>
+<body>
+<div class="shell" id="shell">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- LEFT -->
+    <section class="left" aria-hidden="true">
+        <div class="logo-orbit" id="orbit">
+            <div class="logo-core">
+                <!-- your logo -->
+                <img src="{% static 'images/redknot-logo.png' %}" alt="RedKnot logo" />
+            </div>
+
+            <div class="floating-card card-1">
+                <span class="floating-dot"></span>
+                <span>Smart destination matching</span>
+            </div>
+            <div class="floating-card card-2">
+                <span class="floating-dot"></span>
+                <span>Secure profile & preferences</span>
+            </div>
+            <div class="floating-card card-3">
+                <span class="floating-dot"></span>
+                <span>Optimized day-wise itineraries</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- RIGHT -->
+    <section class="right" role="status" aria-live="polite" aria-busy="true">
+        <div class="pill">
+            <span class="pill-dot"></span>
+            <span>RedKnot · AI Vacation Planner</span>
+        </div>
+
+        <div>
+            <h1 class="title">
+                Planning a <span>secure, perfect</span> getaway for you…
+            </h1>
+            <p class="subtitle">
+                RedKnot analyzes your budget, dates, safety preferences and interests, then builds a personalized,
+                optimized itinerary — flights, stays and experiences — all in one place.
+            </p>
+        </div>
+
+        <div class="timeline" aria-hidden="true">
+            <div class="step step-1">
+                <div class="step-label">Step 1</div>
+                <div class="step-title">Validating your session & device</div>
+                <div class="step-bar"></div>
+            </div>
+            <div class="step step-2">
+                <div class="step-label">Step 2</div>
+                <div class="step-title">Fetching safe destinations & offers</div>
+                <div class="step-bar"></div>
+            </div>
+            <div class="step step-3">
+                <div class="step-label">Step 3</div>
+                <div class="step-title">Building your smart itinerary</div>
+                <div class="step-bar"></div>
+            </div>
+        </div>
+
+        <div class="progress-wrapper">
+            <div class="shield-icon" aria-hidden="true">🔒</div>
+            <div class="progress-bar" aria-hidden="true">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">0%</div>
+        </div>
+
+        <div class="tip">
+            <div class="tip-label">Tip</div>
+            <div id="tipText">RedKnot never shares your travel data with third parties.</div>
+        </div>
+    </section>
+</div>
+
+<script>
+    // Parallax effect on mouse move
+    const shell = document.getElementById('shell');
+    const orbit = document.getElementById('orbit');
+    const floatingCards = document.querySelectorAll('.floating-card');
+
+    shell.addEventListener('mousemove', (e) => {
+        const rect = shell.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+
+        const rotateX = y * -6;
+        const rotateY = x * 6;
+
+        orbit.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+
+        floatingCards.forEach((card, idx) => {
+            const factor = (idx + 1) * 4;
+            card.style.transform = `translate3d(${x * factor}px, ${y * factor}px, 0)`;
+        });
+    });
+
+    shell.addEventListener('mouseleave', () => {
+        orbit.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        floatingCards.forEach(card => {
+            card.style.transform = 'translate3d(0,0,0)';
+        });
+    });
+
+    // Progress animation
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    let progress = 0;
+
+    const progressTimer = setInterval(() => {
+        progress += Math.random() * 15;
+        if (progress > 100) progress = 100;
+        progressFill.style.width = progress + '%';
+        progressText.textContent = Math.round(progress) + '%';
+
+        if (progress >= 100) {
+            clearInterval(progressTimer);
+        }
+    }, 350);
+
+    // Rotating tips
+    const tips = [
+        'RedKnot never shares your travel data with third parties.',
+        'We prioritize safe destinations and verified stays for every plan.',
+        'Adjust budget, duration and interests — the AI adapts instantly.',
+        'Your preferences are encrypted and stored securely on our servers.'
+    ];
+    const tipEl = document.getElementById('tipText');
+    let tipIndex = 0;
+
+    setInterval(() => {
+        tipIndex = (tipIndex + 1) % tips.length;
+        tipEl.style.opacity = '0';
+        setTimeout(() => {
+            tipEl.textContent = tips[tipIndex];
+            tipEl.style.opacity = '1';
+        }, 200);
+    }, 3200);
+
+    // Redirect to home after a few seconds
+    setTimeout(() => {
+        window.location.href = '/home';   // change if your route is different
+    }, 4500);
+</script>
+</body>
+</html>

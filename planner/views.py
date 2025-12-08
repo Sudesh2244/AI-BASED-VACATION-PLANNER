@@ -73,7 +73,7 @@ def login(request):
                 request.session["user_id"] = user.id
                 request.session["username"] = user.username
                 messages.success(request, f"Welcome back, {user.fullname}!")
-                return redirect("home")
+                return redirect("animation")
 
             messages.error(request, "Invalid username, mobile number, or password.")
             return redirect("login")
@@ -115,7 +115,7 @@ def send_otp_email(user, purpose):
     otp = str(random.randint(100000, 999999))
     EmailOTP.objects.create(user=user, otp_code=otp, purpose=purpose)
 
-    subject = "Your OTP Code — AI Vacation Planner"
+    subject = "Your OTP Code — RedKnot"
     message = f"""
 Dear {user.fullname},
 
@@ -126,7 +126,7 @@ Use this OTP to reset your password. It will expire soon for your security.
 If you didn’t request this, please ignore this email.
 
 Best regards,
-AI Vacation Planner Team
+RedKnot Team
 """
     from_email = settings.EMAIL_HOST_USER
     recipient_list = [user.email]
@@ -203,3 +203,6 @@ def reset_password(request):
             return redirect('login')
 
     return render(request, "reset_password.html")
+# animation for home page
+def animation(request):
+    return render(request, "animation.html")
